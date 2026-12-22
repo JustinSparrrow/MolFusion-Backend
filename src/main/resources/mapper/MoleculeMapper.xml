@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.molfusion.modules.asset.persistence.mapper.MoleculeMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.molfusion.modules.asset.persistence.po.MoleculePO">
+        <id column="id" property="id" />
+        <result column="molid" property="molid" />
+        <result column="old_molid" property="oldMolid" />
+        <result column="smiles" property="smiles" />
+        <result column="canonical_smiles" property="canonicalSmiles" />
+        <result column="scope_code" property="scopeCode" />
+        <result column="acts_on_bacteria" property="actsOnBacteria" />
+        <result column="acts_on_virus" property="actsOnVirus" />
+        <result column="acts_on_target" property="actsOnTarget" />
+        <result column="matched_bacteria_ids" property="matchedBacteriaIds" />
+        <result column="matched_bacteria_names" property="matchedBacteriaNames" />
+        <result column="matched_virus_ids" property="matchedVirusIds" />
+        <result column="matched_virus_names" property="matchedVirusNames" />
+        <result column="activity_type" property="activityType" />
+        <result column="pathogen_label" property="pathogenLabel" />
+        <result column="source_db" property="sourceDb" />
+        <result column="target_label" property="targetLabel" />
+        <result column="standard_inchi_key" property="standardInchiKey" />
+        <result column="chembl_id" property="chemblId" />
+        <result column="parent_chembl_id" property="parentChemblId" />
+        <result column="pubchem_cid" property="pubchemCid" />
+        <result column="mapping_method" property="mappingMethod" />
+        <result column="molecular_formula" property="molecularFormula" />
+        <result column="mol_wt" property="molWt" />
+        <result column="exact_mol_wt" property="exactMolWt" />
+        <result column="heavy_atom_count" property="heavyAtomCount" />
+        <result column="formal_charge" property="formalCharge" />
+        <result column="mol_logp" property="molLogp" />
+        <result column="tpsa" property="tpsa" />
+        <result column="mol_mr" property="molMr" />
+        <result column="num_h_donors" property="numHDonors" />
+        <result column="num_h_acceptors" property="numHAcceptors" />
+        <result column="num_rotatable_bonds" property="numRotatableBonds" />
+        <result column="ring_count" property="ringCount" />
+        <result column="num_aromatic_rings" property="numAromaticRings" />
+        <result column="num_aliphatic_rings" property="numAliphaticRings" />
+        <result column="num_saturated_rings" property="numSaturatedRings" />
+        <result column="fraction_csp3" property="fractionCsp3" />
+        <result column="num_heteroatoms" property="numHeteroatoms" />
+        <result column="num_amide_bonds" property="numAmideBonds" />
+        <result column="num_bridgehead_atoms" property="numBridgeheadAtoms" />
+        <result column="num_spiro_atoms" property="numSpiroAtoms" />
+        <result column="num_stereocenters" property="numStereocenters" />
+        <result column="num_defined_stereocenters" property="numDefinedStereocenters" />
+        <result column="num_unspecified_stereocenters" property="numUnspecifiedStereocenters" />
+        <result column="bertz_ct" property="bertzCt" />
+        <result column="labute_asa" property="labuteAsa" />
+        <result column="qed" property="qed" />
+        <result column="lipinski_violations" property="lipinskiViolations" />
+        <result column="veber_violations" property="veberViolations" />
+        <result column="rule_of_five_pass" property="ruleOfFivePass" />
+        <result column="qed_level" property="qedLevel" />
+        <result column="mw_range" property="mwRange" />
+        <result column="logp_range" property="logpRange" />
+        <result column="murcko_scaffold" property="murckoScaffold" />
+        <result column="pains_alert_count" property="painsAlertCount" />
+        <result column="pains_alerts" property="painsAlerts" />
+        <result column="brenk_alert_count" property="brenkAlertCount" />
+        <result column="brenk_alerts" property="brenkAlerts" />
+        <result column="property_error" property="propertyError" />
+        <result column="structure_2d" property="structure2d" />
+        <result column="structure_3d" property="structure3d" />
+        <result column="raw_data" property="rawData" />
+        <result column="create_time" property="createTime" />
+        <result column="update_time" property="updateTime" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, molid, old_molid, smiles, canonical_smiles, scope_code, acts_on_bacteria, acts_on_virus, acts_on_target, matched_bacteria_ids, matched_bacteria_names, matched_virus_ids, matched_virus_names, activity_type, pathogen_label, source_db, target_label, standard_inchi_key, chembl_id, parent_chembl_id, pubchem_cid, mapping_method, molecular_formula, mol_wt, exact_mol_wt, heavy_atom_count, formal_charge, mol_logp, tpsa, mol_mr, num_h_donors, num_h_acceptors, num_rotatable_bonds, ring_count, num_aromatic_rings, num_aliphatic_rings, num_saturated_rings, fraction_csp3, num_heteroatoms, num_amide_bonds, num_bridgehead_atoms, num_spiro_atoms, num_stereocenters, num_defined_stereocenters, num_unspecified_stereocenters, bertz_ct, labute_asa, qed, lipinski_violations, veber_violations, rule_of_five_pass, qed_level, mw_range, logp_range, murcko_scaffold, pains_alert_count, pains_alerts, brenk_alert_count, brenk_alerts, property_error, structure_2d, structure_3d, raw_data, create_time, update_time
+    </sql>
+
+    <!-- 以下为大盘统计追加的定制查询；返回聚合行，不建立通用投影层。 -->
+    <resultMap id="mwRangeCount" type="com.molfusion.modules.asset.persistence.mapper.MoleculeMapper$MwRangeCount">
+        <constructor>
+            <arg column="mw_range" javaType="java.lang.String"/>
+            <arg column="count" javaType="_long"/>
+        </constructor>
+    </resultMap>
+
+    <!--
+        分子量区间口径：NULL → Unknown；[0,200) → 0-200；[200,500] → 200-500；>500 → 500+。
+        分组键重复同一 CASE 表达式，不能按别名 mw_range 分组：molecule 表自带同名列，会解析成列而非别名。
+    -->
+    <select id="selectMwRangeCounts" resultMap="mwRangeCount">
+        SELECT CASE
+                   WHEN mol_wt IS NULL THEN 'Unknown'
+                   WHEN mol_wt &lt; 200 THEN '0-200'
+                   WHEN mol_wt BETWEEN 200 AND 500 THEN '200-500'
+                   ELSE '500+'
+               END AS mw_range,
+               COUNT(*) AS count
+        FROM molecule
+        GROUP BY CASE
+                     WHEN mol_wt IS NULL THEN 'Unknown'
+                     WHEN mol_wt &lt; 200 THEN '0-200'
+                     WHEN mol_wt BETWEEN 200 AND 500 THEN '200-500'
+                     ELSE '500+'
+                 END
+    </select>
+
+</mapper>

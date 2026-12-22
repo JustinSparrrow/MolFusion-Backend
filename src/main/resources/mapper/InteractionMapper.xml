@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.molfusion.modules.asset.persistence.mapper.InteractionMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.molfusion.modules.asset.persistence.po.InteractionPO">
+        <id column="id" property="id" />
+        <result column="molecule_molid" property="moleculeMolid" />
+        <result column="virus_molid" property="virusMolid" />
+        <result column="bacteria_molid" property="bacteriaMolid" />
+        <result column="target_molid" property="targetMolid" />
+        <result column="target_label" property="targetLabel" />
+        <result column="activity_type" property="activityType" />
+        <result column="source_db" property="sourceDb" />
+        <result column="raw_data" property="rawData" />
+        <result column="create_time" property="createTime" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, molecule_molid, virus_molid, bacteria_molid, target_molid, target_label, activity_type, source_db, raw_data, create_time
+    </sql>
+
+    <resultMap id="preview" type="com.molfusion.modules.asset.persistence.mapper.InteractionMapper$Preview">
+        <constructor>
+            <arg column="owner_id" javaType="java.lang.String"/>
+            <arg column="molecule_id" javaType="java.lang.String"/>
+            <arg column="total" javaType="_long"/>
+        </constructor>
+    </resultMap>
+
+    <!-- 同一关联对可能有多行；先去重再排名。列名只由服务端类型常量选择。 -->
+    <select id="previews" resultMap="preview">
+        WITH pairs AS (
+          SELECT DISTINCT
+            <choose>
+              <when test="type == 'TARGET'">target_molid</when>
+              <when test="type == 'VIRUS'">virus_molid</when>
+              <otherwise>bacteria_molid</otherwise>
+            </choose> AS owner_id, molecule_molid
+          FROM interaction
+          WHERE
+            <choose>
+              <when test="type == 'TARGET'">target_molid</when>
+              <when test="type == 'VIRUS'">virus_molid</when>
+              <otherwise>bacteria_molid</otherwise>
+            </choose> IN
+            <foreach item="id" collection="ids" open="(" separator="," close=")">#{id}</foreach>
+        ), ranked AS (
+          SELECT owner_id, molecule_molid,
+                 COUNT(*) OVER (PARTITION BY owner_id) AS total,
+                 ROW_NUMBER() OVER (PARTITION BY owner_id ORDER BY molecule_molid) AS rn
+          FROM pairs
+        )
+        SELECT owner_id, molecule_molid AS molecule_id, total
+        FROM ranked WHERE rn &lt;= 12 ORDER BY owner_id, rn
+    </select>
+</mapper>

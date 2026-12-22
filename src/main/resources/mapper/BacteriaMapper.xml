@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.molfusion.modules.asset.persistence.mapper.BacteriaMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.molfusion.modules.asset.persistence.po.BacteriaPO">
+        <id column="id" property="id" />
+        <result column="molid" property="molid" />
+        <result column="name" property="name" />
+        <result column="name_zh" property="nameZh" />
+        <result column="alias" property="alias" />
+        <result column="category" property="category" />
+        <result column="pathogenesis" property="pathogenesis" />
+        <result column="symptoms" property="symptoms" />
+        <result column="raw_data" property="rawData" />
+        <result column="create_time" property="createTime" />
+        <result column="update_time" property="updateTime" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, molid, name, name_zh, alias, category, pathogenesis, symptoms, raw_data, create_time, update_time
+    </sql>
+
+</mapper>

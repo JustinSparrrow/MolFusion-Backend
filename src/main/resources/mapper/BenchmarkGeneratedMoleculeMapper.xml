@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.molfusion.modules.benchmark.persistence.mapper.BenchmarkGeneratedMoleculeMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.molfusion.modules.benchmark.persistence.po.BenchmarkGeneratedMoleculePO">
+        <id column="id" property="id" />
+        <result column="generated_code" property="generatedCode" />
+        <result column="task_type" property="taskType" />
+        <result column="method_name" property="methodName" />
+        <result column="target_label" property="targetLabel" />
+        <result column="target_molid" property="targetMolid" />
+        <result column="target_name" property="targetName" />
+        <result column="uniprot_id" property="uniprotId" />
+        <result column="target_pdb_path" property="targetPdbPath" />
+        <result column="molecule_label" property="moleculeLabel" />
+        <result column="smiles" property="smiles" />
+        <result column="file_path" property="filePath" />
+        <result column="file_type" property="fileType" />
+        <result column="file_size" property="fileSize" />
+        <result column="checksum" property="checksum" />
+        <result column="source_file" property="sourceFile" />
+        <result column="row_index" property="rowIndex" />
+        <result column="raw_record" property="rawRecord" />
+        <result column="create_time" property="createTime" />
+        <result column="update_time" property="updateTime" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, generated_code, task_type, method_name, target_label, target_molid, target_name, uniprot_id, target_pdb_path, molecule_label, smiles, file_path, file_type, file_size, checksum, source_file, row_index, raw_record, create_time, update_time
+    </sql>
+
+    <resultMap id="productCount" type="com.molfusion.modules.benchmark.persistence.mapper.BenchmarkGeneratedMoleculeMapper$ProductCount">
+        <constructor>
+            <arg column="task_type" javaType="java.lang.String"/>
+            <arg column="method_name" javaType="java.lang.String"/>
+            <arg column="entries" javaType="_long"/>
+        </constructor>
+    </resultMap>
+
+    <select id="selectProductCounts" resultMap="productCount">
+        SELECT task_type, COALESCE(method_name, '') AS method_name, COUNT(*) AS entries
+        FROM benchmark_generated_molecule GROUP BY task_type, method_name
+    </select>
+
+</mapper>

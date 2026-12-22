@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.molfusion.modules.benchmark.persistence.mapper.BenchmarkModelMetricMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.molfusion.modules.benchmark.persistence.po.BenchmarkModelMetricPO">
+        <id column="id" property="id" />
+        <result column="metric_code" property="metricCode" />
+        <result column="task_type" property="taskType" />
+        <result column="method_name" property="methodName" />
+        <result column="run_name" property="runName" />
+        <result column="round_no" property="roundNo" />
+        <result column="metric_scope" property="metricScope" />
+        <result column="target_label" property="targetLabel" />
+        <result column="target_molid" property="targetMolid" />
+        <result column="target_name" property="targetName" />
+        <result column="uniprot_id" property="uniprotId" />
+        <result column="target_pdb_path" property="targetPdbPath" />
+        <result column="dataset_name" property="datasetName" />
+        <result column="scenario" property="scenario" />
+        <result column="smiles" property="smiles" />
+        <result column="metric_name" property="metricName" />
+        <result column="metric_value" property="metricValue" />
+        <result column="metric_text" property="metricText" />
+        <result column="source_file" property="sourceFile" />
+        <result column="row_index" property="rowIndex" />
+        <result column="raw_record" property="rawRecord" />
+        <result column="create_time" property="createTime" />
+        <result column="update_time" property="updateTime" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, metric_code, task_type, method_name, run_name, round_no, metric_scope, target_label, target_molid, target_name, uniprot_id, target_pdb_path, dataset_name, scenario, smiles, metric_name, metric_value, metric_text, source_file, row_index, raw_record, create_time, update_time
+    </sql>
+
+    <!-- 以下为定制统计查询；返回已有实体或聚合行，不建立通用投影层。 -->
+    <resultMap id="groupRow" type="com.molfusion.modules.benchmark.persistence.mapper.BenchmarkModelMetricMapper$GroupRow">
+        <constructor>
+            <arg column="task_type" javaType="java.lang.String"/>
+            <arg column="method_name" javaType="java.lang.String"/>
+            <arg column="metric_scope" javaType="java.lang.String"/>
+            <arg column="metric_name" javaType="java.lang.String"/>
+            <arg column="run_name" javaType="java.lang.String"/>
+            <arg column="target_label" javaType="java.lang.String"/>
+            <arg column="entries" javaType="_long"/>
+            <arg column="numbers" javaType="_long"/>
+            <arg column="amount" javaType="_double"/>
+            <arg column="first_id" javaType="_long"/>
+            <arg column="last_id" javaType="_long"/>
+        </constructor>
+    </resultMap>
+
+    <select id="selectGroups" resultMap="groupRow">
+        SELECT task_type, COALESCE(method_name, '') AS method_name, metric_scope,
+               metric_name COLLATE utf8mb4_bin AS metric_name,
+               COALESCE(run_name, '') AS run_name, COALESCE(target_label, '') AS target_label,
+               COUNT(*) AS entries, COUNT(metric_value) AS numbers,
+               COALESCE(SUM(metric_value), 0) AS amount, MIN(id) AS first_id, MAX(id) AS last_id
+        FROM benchmark_model_metric
+        GROUP BY task_type, method_name, metric_scope, metric_name COLLATE utf8mb4_bin, run_name, target_label
+    </select>
+
+    <select id="selectMetricsPage" resultMap="BaseResultMap">
+        SELECT b.id, b.metric_code, b.task_type,
+               COALESCE(b.method_name, '') AS method_name, COALESCE(b.run_name, '') AS run_name,
+               b.round_no, b.metric_scope, COALESCE(b.target_label, '') AS target_label,
+               b.metric_name, b.metric_value, COALESCE(b.metric_text, '') AS metric_text,
+               COALESCE(b.source_file, '') AS source_file
+        FROM benchmark_model_metric b JOIN (
+            SELECT id FROM benchmark_model_metric
+            <where>
+                task_type = #{criteria.taskType}
+                <if test="!order.ranked">AND id BETWEEN #{window.firstId} AND #{window.lastId}</if>
+                <if test="criteria.method != null and criteria.method != ''">AND method_name = #{criteria.method}</if>
+                <if test="criteria.scope != null and criteria.scope != ''">AND metric_scope = #{criteria.scope}</if>
+                <if test="criteria.metricName != null and criteria.metricName != ''">
+                    AND metric_name = #{criteria.metricName}
+                    AND metric_name COLLATE utf8mb4_bin = #{criteria.metricName}
+                </if>
+                <if test="criteria.runName != null and criteria.runName != ''">AND run_name = #{criteria.runName}</if>
+                <if test="criteria.target != null and criteria.target != ''">AND target_label = #{criteria.target}</if>
+                <if test="criteria.q != null and criteria.q != ''">
+                    <!-- 无靶点时不引用 target_label，保持覆盖索引查询。 -->
+                    <if test="window.includeMethods">
+                        AND method_name IN
+                        <foreach collection="window.methods" item="value" open="(" separator="," close=")">#{value}</foreach>
+                    </if>
+                    <if test="window.includeRuns">
+                        AND run_name IN
+                        <foreach collection="window.runs" item="value" open="(" separator="," close=")">#{value}</foreach>
+                    </if>
+                    AND (LOCATE(#{criteria.q}, metric_name) OR LOCATE(#{criteria.q}, method_name)
+                    OR LOCATE(#{criteria.q}, run_name)
+                    <if test="window.hasTargets">OR LOCATE(#{criteria.q}, target_label)</if>)
+                </if>
+            </where>
+            <!-- 内层只扫描窄 id 窗口并按计划方向排序，尾页可反向扫描；外层再恢复请求的排序方向。 -->
+            ORDER BY
+            <choose>
+                <when test="order.ranked">
+                    <choose>
+                        <when test="order.numericSort">(metric_value + 0)</when>
+                        <otherwise>metric_value</otherwise>
+                    </choose>
+                    <choose>
+                        <when test="order.scanAscending"> ASC</when>
+                        <otherwise> DESC</otherwise>
+                    </choose>, id
+                    <choose>
+                        <when test="order.scanAscending"> ASC</when>
+                        <otherwise> DESC</otherwise>
+                    </choose>
+                    <!-- id is unique. Matching the idx_bm_rank suffix avoids a global value scan for small pages. -->
+                    <if test="!order.numericSort and (criteria.method == null or criteria.method == '')">
+                        , method_name
+                        <choose>
+                            <when test="order.scanAscending"> ASC</when>
+                            <otherwise> DESC</otherwise>
+                        </choose>
+                    </if>
+                </when>
+                <otherwise>id
+                    <choose>
+                        <when test="order.scanAscending"> ASC</when>
+                        <otherwise> DESC</otherwise>
+                    </choose>
+                </otherwise>
+            </choose>
+            LIMIT #{window.limit} OFFSET #{window.offset}
+        ) ids ON ids.id = b.id
+        ORDER BY
+        <choose>
+            <when test="order.ranked">b.metric_value
+                <choose>
+                    <when test="order.outputAscending"> ASC</when>
+                    <otherwise> DESC</otherwise>
+                </choose>, b.id
+                <choose>
+                    <when test="order.outputAscending"> ASC</when>
+                    <otherwise> DESC</otherwise>
+                </choose>
+            </when>
+            <otherwise>b.id ASC</otherwise>
+        </choose>
+    </select>
+
+</mapper>

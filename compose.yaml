@@ -1,0 +1,26 @@
+services:
+  mysql:
+    image: mysql:8
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_DATABASE: molfusion
+      MYSQL_USER: molfusion
+      MYSQL_PASSWORD: ${MOLFUSION_DATASOURCE_PASSWORD:?Set MOLFUSION_DATASOURCE_PASSWORD}
+    ports:
+      - "127.0.0.1:13306:3306"
+    volumes:
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h127.0.0.1 -umolfusion molfusion -e 'SELECT 1 FROM export_task LIMIT 0'"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+  redis:
+    image: redis:7.0-alpine
+    ports:
+      - "127.0.0.1:16379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 10

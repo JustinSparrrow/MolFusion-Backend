@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.molfusion.modules.asset.persistence.mapper.TargetMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.molfusion.modules.asset.persistence.po.TargetPO">
+        <id column="id" property="id" />
+        <result column="molid" property="molid" />
+        <result column="name" property="name" />
+        <result column="uniprot_id" property="uniprotId" />
+        <result column="structure_3d" property="structure3d" />
+        <result column="virus_molid" property="virusMolid" />
+        <result column="source_db" property="sourceDb" />
+        <result column="raw_data" property="rawData" />
+        <result column="create_time" property="createTime" />
+        <result column="update_time" property="updateTime" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, molid, name, uniprot_id, structure_3d, virus_molid, source_db, raw_data, create_time, update_time
+    </sql>
+
+</mapper>
